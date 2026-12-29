@@ -11,7 +11,7 @@ import android.widget.TextView;
 import android.util.TypedValue;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.activity.OnBackPressedCallback;
-import com.charbel.jesusforme.data.template;
+import com.charbel.jesusforme.data.ContentRepository;
 
 public class dynamicAct extends AppCompatActivity {
 
@@ -71,9 +71,9 @@ public class dynamicAct extends AppCompatActivity {
                 }
         );
 
-        template _template = staticVar.getSalat();
-        String titre = _template.getTitle();
-        String body = _template.getData();
+        ContentRepository.Entry content = staticVar.getContent(this);
+        String titre = content.getTitle();
+        String body = content.getData();
 
         title = findViewById(R.id.title);
         title.setText(titre);

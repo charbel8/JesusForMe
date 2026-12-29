@@ -14,7 +14,7 @@ public class DesignTools {
         String[] parts = cleaned.split("\\s*[\\u2013-]\\s*");
 
         if (parts.length < 2) {
-            return "<font color=\"" + CollorPart1 + "\">" + rec + " </font><br />\r\n";
+            return  rec + "<br />\r\n";
         }
         return "<font color=\"" + CollorPart1 + "\">" + parts[0].trim() + " </font>&nbsp; – &nbsp;<font color=\"" + CollorPart2 + "\"> " + parts[1].trim() + "</font><br />\r\n";
 
@@ -27,7 +27,7 @@ public class DesignTools {
         String[] parts = cleaned.split("\\s*[\\u2013-]\\s*");
 
         if (parts.length < 2) {
-            return "<font color=\"" + CollorPart1 + "\">" + rec + " </font><br />\r\n";
+            return  rec + "<br />\r\n";
         }
         return "<font color=\"" + CollorPart1 + "\">" + parts[0].trim() + " </font>&nbsp; – <font color=\"" + CollorPart3 + "\"> " + parts[1].trim() + "</font><br />\r\n";
 

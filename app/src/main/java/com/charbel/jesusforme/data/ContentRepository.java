@@ -2,6 +2,7 @@ package com.charbel.jesusforme.data;
 
 import android.content.Context;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -72,7 +73,7 @@ public final class ContentRepository {
                     JSONObject item = root.getJSONObject(code);
                     loadedEntries.put(
                             id,
-                            new Entry(item.getString("title"), item.getString("body")));
+                            new Entry(readText(item, "title"), readText(item, "body")));
                 }
             } catch (JSONException | NumberFormatException e) {
                 throw new IllegalStateException("Invalid content/" + file, e);
@@ -84,6 +85,27 @@ public final class ContentRepository {
         }
         entries = Collections.unmodifiableMap(loadedEntries);
         return entries;
+    }
+
+    private static String readText(JSONObject item, String field) throws JSONException {
+        Object value = item.get(field);
+        if (value instanceof String) {
+            return (String) value;
+        }
+        if (value instanceof JSONArray) {
+            JSONArray chunks = (JSONArray) value;
+            StringBuilder text = new StringBuilder();
+            for (int i = 0; i < chunks.length(); i++) {
+                String chunk = chunks.getString(i);
+                if (chunk.length() > 60) {
+                    throw new JSONException(
+                            "Text chunk exceeds 60 characters in field " + field);
+                }
+                text.append(chunk);
+            }
+            return text.toString();
+        }
+        throw new JSONException("Expected text or text chunks for field " + field);
     }
 
     public static final class Entry {

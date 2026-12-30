@@ -34,34 +34,56 @@ public final class ContentRepository {
             return entries;
         }
 
-        StringBuilder json = new StringBuilder();
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(
-                context.getApplicationContext().getAssets().open("content.json"),
-                StandardCharsets.UTF_8))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                json.append(line);
-            }
+        Context appContext = context.getApplicationContext();
+        String[] files;
+        try {
+            files = appContext.getAssets().list("content");
         } catch (IOException e) {
-            throw new IllegalStateException("Unable to read content.json", e);
+            throw new IllegalStateException("Unable to list content assets", e);
         }
 
-        try {
-            JSONObject root = new JSONObject(json.toString());
-            Map<Integer, Entry> loadedEntries = new HashMap<>();
-            Iterator<String> codes = root.keys();
-            while (codes.hasNext()) {
-                String code = codes.next();
-                JSONObject item = root.getJSONObject(code);
-                loadedEntries.put(
-                        Integer.parseInt(code),
-                        new Entry(item.getString("title"), item.getString("body")));
+        Map<Integer, Entry> loadedEntries = new HashMap<>();
+        for (String file : files) {
+            if (!file.endsWith(".json")) {
+                continue;
             }
-            entries = Collections.unmodifiableMap(loadedEntries);
-            return entries;
-        } catch (JSONException | NumberFormatException e) {
-            throw new IllegalStateException("Invalid content.json", e);
+            StringBuilder json = new StringBuilder();
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+                    appContext.getAssets().open("content/" + file),
+                    StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    json.append(line);
+                }
+            } catch (IOException e) {
+                throw new IllegalStateException("Unable to read content/" + file, e);
+            }
+
+            try {
+                JSONObject root = new JSONObject(json.toString());
+                Iterator<String> codes = root.keys();
+                while (codes.hasNext()) {
+                    String code = codes.next();
+                    int id = Integer.parseInt(code);
+                    if (loadedEntries.containsKey(id)) {
+                        throw new IllegalStateException(
+                                "Duplicate content code " + id + " in content/" + file);
+                    }
+                    JSONObject item = root.getJSONObject(code);
+                    loadedEntries.put(
+                            id,
+                            new Entry(item.getString("title"), item.getString("body")));
+                }
+            } catch (JSONException | NumberFormatException e) {
+                throw new IllegalStateException("Invalid content/" + file, e);
+            }
         }
+
+        if (loadedEntries.isEmpty()) {
+            throw new IllegalStateException("No JSON files found in assets/content");
+        }
+        entries = Collections.unmodifiableMap(loadedEntries);
+        return entries;
     }
 
     public static final class Entry {
